@@ -1,0 +1,88 @@
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: gateway-virtualservice
+  namespace: garment-platform
+spec:
+  hosts:
+    - "garment.example.com"
+  gateways:
+    - garment-gateway
+  http:
+    - match:
+        - uri:
+            prefix: /api/auth
+      route:
+        - destination:
+            host: auth-service
+            port: { number: 8081 }
+    - match:
+        - uri:
+            prefix: /api/user
+      route:
+        - destination:
+            host: user-service
+            port: { number: 8082 }
+    - match:
+        - uri:
+            prefix: /api/order
+      route:
+        - destination:
+            host: order-service
+            port: { number: 8083 }
+    - match:
+        - uri:
+            prefix: /api/hr
+      route:
+        - destination:
+            host: hr-service
+            port: { number: 8084 }
+    - match:
+        - uri:
+            prefix: /api/attendance
+      route:
+        - destination:
+            host: attendance-service
+            port: { number: 8085 }
+    - match:
+        - uri:
+            prefix: /api/payroll
+      route:
+        - destination:
+            host: payroll-service
+            port: { number: 8086 }
+    - match:
+        - uri:
+            prefix: /api/warehouse
+      route:
+        - destination:
+            host: warehouse-service
+            port: { number: 8087 }
+    - match:
+        - uri:
+            prefix: /api/inspection
+      route:
+        - destination:
+            host: inspection-service
+            port: { number: 8088 }
+    - match:
+        - uri:
+            prefix: /api/notification
+      route:
+        - destination:
+            host: notification-service
+            port: { number: 8089 }
+    - match:
+        - uri:
+            prefix: /api/search
+      route:
+        - destination:
+            host: search-service
+            port: { number: 8090 }
+    - match:
+        - uri:
+            prefix: /api/ops
+      route:
+        - destination:
+            host: ops-service
+            port: { number: 8091 }

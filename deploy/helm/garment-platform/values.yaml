@@ -1,0 +1,139 @@
+# ======== Global Settings ========
+global:
+  namespace: garment-platform
+  istio:
+    enabled: true
+  image:
+    registry: harbor.garment.local
+    pullPolicy: IfNotPresent
+    tag: "1.0.0"
+
+# ======== Infrastructure ========
+infra:
+  nacos:
+    replicas: 1
+    image: nacos/nacos-server:v2.3.2
+    resources:
+      requests: { cpu: "500m", memory: "1Gi" }
+      limits:   { cpu: "2",    memory: "4Gi" }
+    storage: 10Gi
+  mysql:
+    replicas: 1
+    image: mysql:8.0.33
+    resources:
+      requests: { cpu: "500m", memory: "1Gi" }
+      limits:   { cpu: "2",    memory: "4Gi" }
+    storage: 50Gi
+  redis:
+    replicas: 6
+    image: redis:7.2-alpine
+    resources:
+      requests: { cpu: "250m", memory: "256Mi" }
+      limits:   { cpu: "1",    memory: "512Mi" }
+  rocketmq:
+    namesrv-replicas: 1
+    broker-replicas: 2
+    resources:
+      requests: { cpu: "500m", memory: "1Gi" }
+      limits:   { cpu: "2",    memory: "2Gi" }
+  elasticsearch:
+    replicas: 3
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    resources:
+      requests: { cpu: "1",  memory: "2Gi" }
+      limits:   { cpu: "4",  memory: "8Gi" }
+    storage: 100Gi
+  prometheus:
+    replicas: 1
+    storage: 50Gi
+  grafana:
+    replicas: 1
+  zipkin:
+    replicas: 1
+
+# ======== Microservices ========
+services:
+  gateway:
+    replicas: 2
+    ports: [8080]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  auth:
+    replicas: 2
+    ports: [8081]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  user:
+    replicas: 2
+    ports: [8082]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  order:
+    replicas: 3
+    ports: [8083]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 3, max: 20, targetCpu: 70 }
+
+  hr:
+    replicas: 2
+    ports: [8084]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  attendance:
+    replicas: 3
+    ports: [8085]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 15, targetCpu: 70 }
+
+  payroll:
+    replicas: 2
+    ports: [8086]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  warehouse:
+    replicas: 2
+    ports: [8087]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  inspection:
+    replicas: 2
+    ports: [8088]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  notification:
+    replicas: 2
+    ports: [8089]
+    resources: { requests: { cpu: "250m", memory: "512Mi" }, limits: { cpu: "1", memory: "1Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  search:
+    replicas: 2
+    ports: [8090]
+    resources: { requests: { cpu: "500m", memory: "1Gi" }, limits: { cpu: "2", memory: "2Gi" } }
+    hpa: { enabled: true, min: 2, max: 10, targetCpu: 70 }
+
+  ops:
+    replicas: 1
+    ports: [8091]
+    resources: { requests: { cpu: "100m", memory: "256Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
+    hpa: { enabled: false }
+
+# ======== Istio Traffic Management ========
+istio:
+  gateway:
+    enabled: true
+    hosts:
+      - "garment.example.com"
+    tls: false
+
+# ======== Persistence ========
+persistence:
+  enabled: true
+  storageClass: ""

@@ -1,0 +1,32 @@
+apiVersion: operator.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: garment-platform-istio
+  namespace: istio-system
+spec:
+  profile: default
+  meshConfig:
+    accessLogFile: /dev/stdout
+    enableAutoMtls: true
+    defaultConfig:
+      proxyMetadata:
+        ISTIO_META_DNS_CAPTURE: "true"
+  components:
+    gateway:
+      enabled: true
+      k8s:
+        service:
+          type: LoadBalancer
+          ports:
+            - port: 80
+              targetPort: 8080
+              name: http
+            - port: 443
+              targetPort: 8443
+              name: https
+    pilot:
+      enabled: true
+      k8s:
+        resources:
+          requests: { cpu: "1000m", memory: "2Gi" }
+          limits:   { cpu: "2000m", memory: "4Gi" }

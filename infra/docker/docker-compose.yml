@@ -1,0 +1,240 @@
+version: "3.8"
+
+services:
+  # ======== 注册中心与配置中心 ========
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: garment-nacos
+    environment:
+      - MODE=standalone
+      - PREFER_HOST_MODE=hostname
+      - NACOS_AUTH_ENABLE=true
+      - NACOS_AUTH_IDENTITY_KEY=nacos
+      - NACOS_AUTH_IDENTITY_VALUE=nacos
+      - NACOS_AUTH_TOKEN=SecretKey012345678901234567890123456789012345678901234567890123456789
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+      - "9849:9849"
+    volumes:
+      - ./nacos/data:/home/nacos/data
+      - ./nacos/shared-configs:/home/nacos/init.d
+    networks:
+      - garment-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ======== Sentinel 控制台 ========
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: garment-sentinel
+    ports:
+      - "8858:8858"
+    environment:
+      - JAVA_OPTS=-Dserver.port=8858 -Dcsp.sentinel.dashboard.server=localhost:8858
+    networks:
+      - garment-net
+
+  # ======== Seata Server ========
+  seata-server:
+    image: seataio/seata-server:2.0.0
+    container_name: garment-seata
+    environment:
+      - SEATA_PORT=8091
+      - SEATA_IP=seata-server
+    ports:
+      - "8091:8091"
+    networks:
+      - garment-net
+
+  # ======== RocketMQ ========
+  rmqnamesrv:
+    image: apache/rocketmq:5.2.0
+    container_name: garment-rmqnamesrv
+    command: sh mqnamesrv
+    ports:
+      - "9876:9876"
+    networks:
+      - garment-net
+    environment:
+      - JAVA_OPT=-Duser.home=/home/rocketmq -server -Xms256m -Xmx256m
+
+  rmqbroker:
+    image: apache/rocketmq:5.2.0
+    container_name: garment-rmqbroker
+    command: sh mqbroker -n rmqnamesrv:9876 -c /home/rocketmq/conf/rocketmq.conf
+    ports:
+      - "10911:10911"
+      - "10909:10909"
+    networks:
+      - garment-net
+    depends_on:
+      - rmqnamesrv
+    volumes:
+      - ./rocketmq/rocketmq.conf:/home/rocketmq/conf/rocketmq.conf
+
+  # ======== Redis Cluster (6 节点) ========
+  redis-node1:
+    image: redis:7.2-alpine
+    container_name: garment-redis-1
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["6379:6379", "16379:16379"]
+    volumes:
+      - ./redis-cluster/redis.conf:/usr/local/etc/redis/redis.conf
+      - ./redis-cluster/data-1:/data
+    networks:
+      - garment-net
+
+  redis-node2:
+    image: redis:7.2-alpine
+    container_name: garment-redis-2
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["6380:6379", "16380:16379"]
+    volumes:
+      - ./redis-cluster/redis.conf:/usr/local/etc/redis/redis.conf
+      - ./redis-cluster/data-2:/data
+    networks:
+      - garment-net
+
+  redis-node3:
+    image: redis:7.2-alpine
+    container_name: garment-redis-3
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["6381:6379", "16381:16379"]
+    volumes:
+      - ./redis-cluster/redis.conf:/usr/local/etc/redis/redis.conf
+      - ./redis-cluster/data-3:/data
+    networks:
+      - garment-net
+
+  redis-node4:
+    image: redis:7.2-alpine
+    container_name: garment-redis-4
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["6382:6379", "16382:16379"]
+    volumes:
+      - ./redis-cluster/redis.conf:/usr/local/etc/redis/redis.conf
+      - ./redis-cluster/data-4:/data
+    networks:
+      - garment-net
+
+  redis-node5:
+    image: redis:7.2-alpine
+    container_name: garment-redis-5
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["6383:6379", "16383:16379"]
+    volumes:
+      - ./redis-cluster/redis.conf:/usr/local/etc/redis/redis.conf
+      - ./redis-cluster/data-5:/data
+    networks:
+      - garment-net
+
+  redis-node6:
+    image: redis:7.2-alpine
+    container_name: garment-redis-6
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports: ["6384:6379", "16384:16379"]
+    volumes:
+      - ./redis-cluster/redis.conf:/usr/local/etc/redis/redis.conf
+      - ./redis-cluster/data-6:/data
+    networks:
+      - garment-net
+
+  # ======== MySQL 8.0 ========
+  mysql:
+    image: mysql:8.0.33
+    container_name: garment-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: garment_platform
+      MYSQL_CHARSET: utf8mb4
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql/data:/var/lib/mysql
+      - ../../db/schema-init.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ../../db/seata-undo-log.sql:/docker-entrypoint-initdb.d/02-seata.sql
+    networks:
+      - garment-net
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ======== Elasticsearch ========
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: garment-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - TZ=Asia/Shanghai
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - ./es/data:/usr/share/elasticsearch/data
+    networks:
+      - garment-net
+
+  # ======== ClickHouse ========
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: garment-clickhouse
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - ./clickhouse/data:/var/lib/clickhouse
+    networks:
+      - garment-net
+
+  # ======== Prometheus ========
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: garment-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus/alerts:/etc/prometheus/alerts
+      - ./prometheus/data:/prometheus
+    networks:
+      - garment-net
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=30d'
+
+  # ======== Grafana ========
+  grafana:
+    image: grafana/grafana:latest
+    container_name: garment-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./grafana/data:/var/lib/grafana
+    networks:
+      - garment-net
+
+  # ======== Zipkin ========
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: garment-zipkin
+    ports:
+      - "9411:9411"
+    networks:
+      - garment-net
+
+networks:
+  garment-net:
+    driver: bridge

@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: 服装生产管理微服务平台 API
+  description: |
+    基于 Spring Boot 3.2.5 + Spring Cloud 2023 + Alibaba 的服装生产管理微服务平台
+  version: 1.0.0
+  contact: { name: Garment Platform Team }
+  license: { name: Apache 2.0 }
+
+servers:
+  - url: http://localhost:8080
+    description: Gateway (开发)
+  - url: https://api.garment.example.com
+    description: Gateway (生产)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    R:
+      type: object
+      properties:
+        code: { type: integer }
+        msg: { type: string }
+        data: {}
+        timestamp: { type: integer, format: int64 }
+    PageResult:
+      type: object
+      properties:
+        total: { type: integer, format: int64 }
+        pageNum: { type: integer, format: int64 }
+        pageSize: { type: integer, format: int64 }
+        records: { type: array, items: {} }
+
+security: [{ bearerAuth: [] }]
+
+tags:
+  - { name: Auth, description: "认证授权" }
+  - { name: User, description: "用户管理" }
+  - { name: Order, description: "订单管理" }
+  - { name: HR, description: "人事排班" }
+  - { name: Attendance, description: "考勤管理" }
+  - { name: Payroll, description: "工资管理" }
+  - { name: Warehouse, description: "仓库管理" }
+  - { name: Inspection, description: "成品检验" }
+  - { name: Notification, description: "消息通知" }
+  - { name: Search, description: "数据搜索" }
+  - { name: Ops, description: "运维配置" }
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: 用户登录
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        "200": { description: "OK", content: { application/json: { schema: $ref: "#/components/schemas/R" } } }
+
+  /api/users:
+    get:
+      tags: [User]
+      summary: 分页查询用户
+      parameters:
+        - { name: pageNum, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200": { description: "OK" }
+    post:
+      tags: [User]
+      summary: 创建用户
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: { type: string }
+                realName: { type: string }
+                role: { type: string }
+      responses:
+        "200": { description: "OK" }
+
+  /api/users/{id}:
+    get:
+      tags: [User]
+      summary: 获取用户
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer, format: int64 } }]
+      responses: { "200": { description: "OK" } }
+    put:
+      tags: [User]
+      summary: 更新用户
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer, format: int64 } }]
+      responses: { "200": { description: "OK" } }
+    delete:
+      tags: [User]
+      summary: 删除用户
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer, format: int64 } }]
+      responses: { "200": { description: "OK" } }
+
+  /api/order/orders:
+    get: { tags: [Order], summary: "分页订单", responses: { "200": { description: "OK" } } }
+    post: { tags: [Order], summary: "创建订单", responses: { "200": { description: "OK" } } }
+
+  /api/order/orders/{id}:
+    get: { tags: [Order], summary: "订单详情", responses: { "200": { description: "OK" } } }
+    put: { tags: [Order], summary: "更新订单", responses: { "200": { description: "OK" } } }
+    delete: { tags: [Order], summary: "删除订单", responses: { "200": { description: "OK" } } }
+
+  /api/hr/rosters:
+    get: { tags: [HR], summary: "分页排班", responses: { "200": { description: "OK" } } }
+    post: { tags: [HR], summary: "创建排班", responses: { "200": { description: "OK" } } }
+
+  /api/attendance/attendances:
+    get: { tags: [Attendance], summary: "分页考勤", responses: { "200": { description: "OK" } } }
+    post: { tags: [Attendance], summary: "打卡", responses: { "200": { description: "OK" } } }
+
+  /api/payroll/payrolls:
+    get: { tags: [Payroll], summary: "分页工资", responses: { "200": { description: "OK" } } }
+    post: { tags: [Payroll], summary: "生成工资", responses: { "200": { description: "OK" } } }
+
+  /api/warehouse/stocks:
+    get: { tags: [Warehouse], summary: "分页库存", responses: { "200": { description: "OK" } } }
+    post: { tags: [Warehouse], summary: "入库", responses: { "200": { description: "OK" } } }
+
+  /api/warehouse/out:
+    get: { tags: [Warehouse], summary: "出库记录", responses: { "200": { description: "OK" } } }
+    post: { tags: [Warehouse], summary: "出库", responses: { "200": { description: "OK" } } }
+
+  /api/inspection/inspections:
+    get: { tags: [Inspection], summary: "分页检验", responses: { "200": { description: "OK" } } }
+    post: { tags: [Inspection], summary: "提交检验", responses: { "200": { description: "OK" } } }
+
+  /api/notification/news:
+    get: { tags: [Notification], summary: "新闻列表", responses: { "200": { description: "OK" } } }
+    post: { tags: [Notification], summary: "发布新闻", responses: { "200": { description: "OK" } } }
+
+  /api/search:
+    get:
+      tags: [Search]
+      summary: 全文搜索
+      parameters:
+        - { name: keyword, in: query, required: true, schema: { type: string } }
+        - { name: index, in: query, schema: { type: string } }
+      responses: { "200": { description: "OK" } }
+
+  /api/ops/health:
+    get:
+      tags: [Ops]
+      summary: 健康检查
+      security: []
+      responses: { "200": { description: "OK" } }

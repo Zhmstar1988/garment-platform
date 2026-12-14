@@ -1,0 +1,45 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: garment-platform
+
+resources:
+  - namespace.yaml
+
+images:
+  - name: gateway-service
+    newName: harbor.garment.local/gateway-service
+    newTag: "1.0.0"
+  - name: auth-service
+    newName: harbor.garment.local/auth-service
+    newTag: "1.0.0"
+  - name: user-service
+    newName: harbor.garment.local/user-service
+    newTag: "1.0.0"
+  - name: order-service
+    newName: harbor.garment.local/order-service
+    newTag: "1.0.0"
+  - name: hr-service
+    newName: harbor.garment.local/hr-service
+    newTag: "1.0.0"
+  - name: attendance-service
+    newName: harbor.garment.local/attendance-service
+    newTag: "1.0.0"
+  - name: payroll-service
+    newName: harbor.garment.local/payroll-service
+    newTag: "1.0.0"
+  - name: warehouse-service
+    newName: harbor.garment.local/warehouse-service
+    newTag: "1.0.0"
+  - name: inspection-service
+    newName: harbor.garment.local/inspection-service
+    newTag: "1.0.0"
+  - name: notification-service
+    newName: harbor.garment.local/notification-service
+    newTag: "1.0.0"
+  - name: search-service
+    newName: harbor.garment.local/search-service
+    newTag: "1.0.0"
+  - name: ops-service
+    newName: harbor.garment.local/ops-service
+    newTag: "1.0.0"

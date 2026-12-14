@@ -1,0 +1,10 @@
+# ======== JWT Config ========
+jwt:
+  secret: ${JWT_SECRET}
+  expire-hours: 24
+  header: Authorization
+  prefix: "Bearer "
+  claims:
+    user-id: userId
+    username: username
+    role: role

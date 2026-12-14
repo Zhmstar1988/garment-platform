@@ -1,0 +1,69 @@
+server:
+  port: 8087
+spring:
+  application:
+    name: warehouse-service
+  cloud:
+    nacos:
+      server-addr: localhost:8848
+      discovery:
+        namespace: public
+      config:
+        namespace: public
+        file-extension: yml
+        shared-configs:
+          - data-id: common.yml
+            refresh: true
+          - data-id: mysql-sharding.yml
+            refresh: true
+          - data-id: redis.yml
+            refresh: true
+
+  # Seata 分布式事务配置（AT 模式）
+  seata:
+    enabled: true
+    application-id: garment-warehouse
+    tx-service-group: garment_tx_group
+    config:
+      type: nacos
+      nacos:
+        server-addr: localhost:8848
+        namespace: public
+        group: SEATA_GROUP
+    registry:
+      type: nacos
+      nacos:
+        server-addr: localhost:8848
+        namespace: public
+        group: SEATA_GROUP
+    client:
+      rm:
+        report-retry-count: 3
+        async-commit-buffer-size: 10000
+      tm:
+        commit-retry-count: 3
+        rollback-retry-count: 3
+    global-transaction:
+      timeout: 60000
+      active: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+swagger-ui:
+  path: /swagger-ui.html
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0

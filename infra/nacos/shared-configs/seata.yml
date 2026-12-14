@@ -1,0 +1,35 @@
+# ======== Seata Config ========
+seata:
+  enabled: true
+  application-id: garment-platform
+  tx-service-group: garment_tx_group
+  service:
+    vgroup-mapping:
+      garment_tx_group: default
+    grouplist:
+      default: ${SEATA_SERVER_ADDR:localhost:8091}
+  config:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      group: SEATA_GROUP
+      namespace: public
+  registry:
+    type: nacos
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      group: SEATA_GROUP
+      namespace: public
+      cluster: default
+  client:
+    rm:
+      report-retry-count: 3
+      async-commit-buffer-size: 10000
+    tm:
+      commit-retry-count: 3
+      rollback-retry-count: 3
+    undo:
+      data-validation: true
+      log-serialization: jackson
+      log-table: undo_log
+  enable-auto-data-source-proxy: true

@@ -1,0 +1,18 @@
+# ======== Common Shared Config ========
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,circuitbreakers
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+
+logging:
+  level:
+    root: INFO
+    com.garment: INFO
+    org.springframework.cloud: INFO

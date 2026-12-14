@@ -1,0 +1,21 @@
+# ======== Gateway Config ========
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+      default-filters:
+        - name: Sentinel
+          args:
+            fallback:
+              uri: forward:/fallback
+        - AddResponseHeader=X-Response-Default, GarmentPlatform

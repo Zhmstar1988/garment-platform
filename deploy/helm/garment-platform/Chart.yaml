@@ -1,0 +1,14 @@
+apiVersion: v2
+name: garment-platform
+description: 服装生产管理微服务平台 Helm Chart
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - garment
+  - production
+  - microservices
+  - spring-cloud
+home: https://github.com/garment-platform
+maintainers:
+  - name: Garment Platform Team

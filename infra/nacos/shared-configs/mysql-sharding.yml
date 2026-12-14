@@ -1,0 +1,38 @@
+# ======== MySQL + ShardingSphere Config ========
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/garment_platform?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 5
+      min-idle: 10
+      max-active: 50
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+
+# ShardingSphere 分片配置（预留多库多表能力）
+# shardingsphere:
+#   datasource:
+#     names: ds0,ds1
+#     ds0:
+#       type: com.alibaba.druid.pool.DruidDataSource
+#       driver-class-name: com.mysql.cj.jdbc.Driver
+#       url: jdbc:mysql://localhost:3306/garment_platform_0?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai
+#       username: ${MYSQL_USER}
+#       password: ${MYSQL_PASSWORD}
+#     ds1:
+#       type: com.alibaba.druid.pool.DruidDataSource
+#       driver-class-name: com.mysql.cj.jdbc.Driver
+#       url: jdbc:mysql://localhost:3306/garment_platform_1?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai
+#       username: ${MYSQL_USER}
+#       password: ${MYSQL_PASSWORD}

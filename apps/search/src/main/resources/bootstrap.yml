@@ -1,0 +1,11 @@
+server:
+  port: 8090
+spring:
+  application: { name: search-service }
+  cloud:
+    nacos:
+      server-addr: localhost:8848
+      discovery: { namespace: public }
+      config: { namespace: public, file-extension: yml, shared-configs: [{ data-id: common.yml, refresh: true }] }
+springdoc: { api-docs: { path: /v3/api-docs }, swagger-ui: { path: /swagger-ui.html } }
+knife4j: { enable: true, setting: { language: zh_cn } }

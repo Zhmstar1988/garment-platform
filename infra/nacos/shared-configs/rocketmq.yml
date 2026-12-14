@@ -1,0 +1,10 @@
+# ======== RocketMQ Config ========
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: garment_producer_group
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+    retry-times-when-send-async-failed: 2
+  consumer:
+    group: garment_consumer_group
